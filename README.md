@@ -62,6 +62,26 @@ classification. This project uses 4 classes and models context explicitly.
 6. **Statistics:** per-subject kappas compared with paired Wilcoxon signed-rank tests,
    Bonferroni-corrected for four comparisons (α = 0.0125).
 
+```mermaid
+flowchart LR
+    A["PhysioNet data<br/>31 subjects<br/>Apple Watch + PSG"] --> B["Preprocessing<br/>30-second epochs<br/>25,136 epochs"]
+    B --> C["Round 1 features<br/>31 features"]
+    B --> F["Raw sequences<br/>~30 min windows<br/>6 signals"]
+    C --> M1["Logistic regression<br/>κ = 0.34"]
+    C --> M2["LightGBM<br/>κ = 0.40"]
+    C --> D["Ablation<br/>remove time features<br/>κ drops to 0.32"]
+    D --> E["Round 2 features<br/>+21, incl. detected<br/>sleep onset"]
+    E --> M3["LightGBM v2<br/>κ = 0.43"]
+    F --> M4["CNN-GRU<br/>κ = 0.42"]
+    M1 & M2 & M3 & M4 --> V["Subject-grouped<br/>5-fold CV<br/>kappa, F1, confusion"]
+    V --> S["Paired Wilcoxon<br/>+ Bonferroni"]
+
+    classDef best fill:#d4edda,stroke:#28a745,stroke-width:2px
+    classDef insight fill:#fff3cd,stroke:#d39e00
+    class M3 best
+    class D insight
+```
+
 ## Models: what each one is for
 
 Three model families were chosen so that each answers a different question.
